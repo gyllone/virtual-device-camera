@@ -21,7 +21,7 @@ struct uvc_vcam_t
 	int vid;
 	const char* manu_fact;
 	const char* product; 
-	FRAME_CALLBACK  frame_callback; ///
+	FRAME_CALLBACK frame_callback; ///
 	void* param; 
 };
 

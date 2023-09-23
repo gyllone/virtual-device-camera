@@ -119,6 +119,7 @@ uvc_vcam::uvc_vcam()
 	frame_flip = 0; 
 	frame_delay_msec = 33; // ms 
 }
+
 uvc_vcam::~uvc_vcam()
 {
 	///
@@ -156,6 +157,7 @@ void uvc_vcam::fill_dev_desc(unsigned short pid, unsigned int vid)
 	dev_desc.iSerialNumber = 0x00; //ÎÞÐòÁÐºÅ
 	dev_desc.bNumConfigurations = 1; //Ò»¸öÅäÖÃÃèÊö·û
 }
+
 void uvc_vcam::fill_str_desc(const char* manu_fact, const char* product)
 {
 	usb_string_descriptor* str = (usb_string_descriptor*)str_buffer;
@@ -180,6 +182,7 @@ void uvc_vcam::fill_str_desc(const char* manu_fact, const char* product)
 
 	str_count = 3;
 }
+
 void uvc_vcam::fill_cfg_desc()
 {
 	//ÅäÖÃÃèÊö·û
@@ -448,6 +451,7 @@ void uvc_vcam::loop()
 	}
 	////
 }
+
 void uvc_vcam::descriptor(usbtx_header_t* hdr)
 {
 	if (hdr->descriptor.type == 1) { //»ñÈ¡ÃèÊö·û ,hdr->descriptor.is_read ==TRUE 
@@ -499,6 +503,7 @@ void uvc_vcam::descriptor(usbtx_header_t* hdr)
 	}
 	/////
 }
+
 void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 {
 	printf("vender type=%d,subtype=%d, request=0x%X, index=0x%X, value=0x%X,LEN=%d\n", 
@@ -588,6 +593,7 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 		break;
 	}
 }
+
 void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 {
 	unsigned char* code = hdr->transfer.setup_packet;
@@ -641,6 +647,7 @@ void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 	hdr->type = 3; 
 	memcpy(&hdr->transfer, &bak_hdr.transfer, sizeof(hdr->transfer));
 }
+
 void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 {
 	iso_packet_hdr* iso_hdr = (iso_packet_hdr*)hdr->data; 
@@ -797,10 +804,11 @@ void* vcam_create(uvc_vcam_t* uvc)
 	}
 	return vcam;
 }
+
 void vcam_destroy(void* handle)
 {
 	uvc_vcam* vcam = (uvc_vcam*)handle;
-	if (!vcam)return;
+	if (!vcam) return;
 
 	delete vcam;
 }

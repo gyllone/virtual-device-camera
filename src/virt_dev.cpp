@@ -41,7 +41,7 @@ static char* find_virt_usb_path(char* dev_path)
 	devList = SetupDiGetClassDevs(&GUID_XUSB_VIRT_INTERFACE, NULL, NULL,
 		DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
 
-	if (devList == (HANDLE)-1){
+	if (devList == (HANDLE)-1) {
 		printf("SetupDiGetClassDevs: [%s] error=%d\n", "USB", GetLastError());
 		return NULL;
 	}
@@ -59,8 +59,7 @@ static char* find_virt_usb_path(char* dev_path)
 			printf("SetupDiGetDeviceInterfaceDetail err\n");
 			continue;
 		}
-		/////
-		strcpy(dev_path, devDetail->DevicePath); ////
+		strcpy(dev_path, devDetail->DevicePath); //// 
 
 		///////////////
 	}
@@ -93,14 +92,15 @@ void* virt_usb_open()
 	dev->hRemoveEvent = NULL;
 	dev->bus_addr = 0;
 	dev->bReplug = FALSE;
-	dev->buf_size = 1024 * 64;
+	dev->buf_size = 1024 * 1024;
 
 	return dev;
 }
+
 void virt_usb_close(void* handle)
 {
 	virt_usb_t* dev = (virt_usb_t*)handle;
-	if (!dev) return ;
+	if (!dev) return;
 	////
 	if (dev->hSemaphore){
 		CloseHandle((HANDLE)dev->hSemaphore);
@@ -185,6 +185,7 @@ int virt_usb_plugin(void* handle,const char* dev_id, const char* hw_ids, const c
 
 	return bRet ? 0: -1;
 }
+
 int virt_usb_unplug(void* handle)
 {
 	virt_usb_t* dev = (virt_usb_t*)handle;
@@ -212,6 +213,7 @@ int virt_usb_unplug(void* handle)
 
 	return bRet?0:-1;
 }
+
 int virt_usb_replug(void* handle)
 {
 	virt_usb_t* dev = (virt_usb_t*)handle;
@@ -242,6 +244,7 @@ static DWORD CALLBACK replug_thread(void* _p)
 	dev->bReplug = 0;
 	return 0;
 }
+
 usbtx_header_t* virt_usb_begin(void* handle )
 {
 	virt_usb_t* dev = (virt_usb_t*)handle;
@@ -256,11 +259,15 @@ usbtx_header_t* virt_usb_begin(void* handle )
 
 	DWORD bytes=0;
 	memset(hdr, 0, sizeof(ioctl_usbtx_header_t)); 
-	BOOL bRet = DeviceIoControl(dev->hFile, IOCTL_BEGIN_TRANS_USB_DATA, NULL, 0, hdr,buf_size, &bytes, NULL);
-	if (!bRet){
-		if (GetLastError() == ERROR_MORE_DATA  ){ // -> STATUS_BUFFER_OVERFLOW
+	BOOL bRet = DeviceIoControl(dev->hFile, IOCTL_BEGIN_TRANS_USB_DATA, NULL, 0, hdr, buf_size, &bytes, NULL);
+	if (!bRet) {
+		if (GetLastError() == ERROR_MORE_DATA){ // -> STATUS_BUFFER_OVERFLOW
 			printf("buffer too small.\n");
-			if (bytes != sizeof(ioctl_usbtx_header_t) ){ free(hdr); printf("bufferoverflow: ret not valid.\n"); return NULL; }
+			if (bytes != sizeof(ioctl_usbtx_header_t) ) {
+				free(hdr);
+				printf("bufferoverflow: ret not valid.\n");
+				return NULL;
+			}
 			buf_size = hdr->data_length + sizeof(ioctl_usbtx_header_t) + 4096; ///
 			
 			dev->buf_size = buf_size; 
@@ -311,7 +318,6 @@ usbtx_header_t* virt_usb_begin(void* handle )
 	return  ret;
 	/////
 }
-
 
 int virt_usb_end(void* handle, usbtx_header_t* header )
 {
@@ -415,5 +421,3 @@ int main(int argc, char** argv)
 }
 
 #endif
-
-

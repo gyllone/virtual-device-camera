@@ -50,6 +50,7 @@ struct vcam_param
 	int           i_size; 
 	int           sz_flip;
 };
+
 int create_dib(vcam_param* p, int w, int h)
 {
 	if (p->width == w && p->height == h && p->hbmp ) return 0;
@@ -88,9 +89,10 @@ int create_dib(vcam_param* p, int w, int h)
 
 	return 0;
 }
+
 void draw_text(vcam_param* p)
 {
-	if (!p->hbmp)return;
+	if (!p->hbmp) return;
 	////
 	int len = p->width*p->height * 3; //
 	memset(p->rgb_data, p->i_color, len); /// 背景色渐变
@@ -115,18 +117,18 @@ int frame_callback(frame_t* frame)
 {
 	vcam_param* p = (vcam_param*)frame->param;
 	////
-//	memset(frame->buffer, 0xee, frame->length); ////
-//	printf("frame_len=%d,w=%d,h=%d\n", frame->length, frame->width, frame->height);
+    memset(frame->buffer, 0xee, frame->length); ////
+    printf("frame_len=%d,w=%d,h=%d\n", frame->length, frame->width, frame->height);
 
-	//create_dib(p, frame->width, frame->height); ///
+	create_dib(p, frame->width, frame->height); ///
 
-	//draw_text(p);
+	draw_text(p);
 
-	frame->buffer =(char*) p->rgb_data;
+	// frame->buffer = (char*) p->rgb_data;
 
-	//if(p->rgb_data) rgb24_yuy2(p->rgb_data, frame->buffer, frame->width, frame->height );
+	if(p->rgb_data) rgb24_yuy2(p->rgb_data, frame->buffer, frame->width, frame->height );
 
-	//frame->delay_msec = 33; ///每帧的停留时间， 毫秒， 
+	frame->delay_msec = 33; ///每帧的停留时间， 毫秒， 
 
 	return 0;
 }
@@ -134,30 +136,40 @@ int frame_callback(frame_t* frame)
 int main(int argc, char** argv)
 {
 	uvc_vcam_t uvc1;
-	vcam_param p1; memset(&p1, 0, sizeof(p1)); p1.text = "Fanxiushu; Virtual USB Camera";
-	uvc1.pid = 0xcc10; uvc1.vid = 0xbb10; //乱造， 不能与真实的重复
-	uvc1.manu_fact = "Fanxiushu"; uvc1.product = "test Virtual USB Camera";
+	vcam_param p1;
+	memset(&p1, 0, sizeof(p1));
+	p1.text = "*** Fuck Da Ju ***";
+	uvc1.pid = 0xcc10;
+	uvc1.vid = 0xbb10; //乱造， 不能与真实的重复
+	uvc1.manu_fact = "Fanxiushu";
+	uvc1.product = "test Virtual USB Camera";
 	uvc1.frame_callback = frame_callback;
 	uvc1.param = &p1;
 
 	void* vcam1 = vcam_create(&uvc1); ///
-	///
-	uvc_vcam_t uvc2; 
-	vcam_param p2; memset(&p2, 0, sizeof(p2)); p2.text = "Fanxiushu 2; Virtual USB Camera 2";
-	uvc2.pid = 0xcc11; uvc2.vid = 0xbb11;//乱造, 不能与真实的重复
-	uvc2.manu_fact = "Fanxiushu 2"; uvc2.product = "test Virtual USB Camera 2";
-	uvc2.frame_callback = frame_callback; ///
-	uvc2.param = &p2; ///
-
-	void* vcam2 = vcam_create(&uvc2); ////
+	
 	/////
-	printf("any key exit\n"); getchar();
+	//uvc_vcam_t uvc2; 
+	//vcam_param p2;
+	//memset(&p2, 0, sizeof(p2));
+	//p2.text = "Fanxiushu 2; Virtual USB Camera 2";
+	//uvc2.pid = 0xcc11;
+	//uvc2.vid = 0xbb11; //乱造, 不能与真实的重复
+	//uvc2.manu_fact = "Fanxiushu 2";
+	//uvc2.product = "test Virtual USB Camera 2";
+	//uvc2.frame_callback = frame_callback; ///
+	//uvc2.param = &p2; ///
+
+	//void* vcam2 = vcam_create(&uvc2); ////
+	/////
+	printf("any key exit\n");
+	getchar();
 
 	vcam_destroy(vcam1);
-	vcam_destroy(vcam2);
-	if (p1.hbmp)DeleteObject(p1.hbmp); if (p1.hdc)DeleteDC(p1.hdc);
-	if (p2.hbmp)DeleteObject(p2.hbmp); if (p2.hdc)DeleteDC(p2.hdc);
+	// vcam_destroy(vcam2);
+	if (p1.hbmp) DeleteObject(p1.hbmp);
+	if (p1.hdc) DeleteDC(p1.hdc);
+	// if (p2.hbmp)DeleteObject(p2.hbmp); if (p2.hdc)DeleteDC(p2.hdc);
 	////
 	return 0;
 }
-
