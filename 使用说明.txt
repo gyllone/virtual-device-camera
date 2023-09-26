@@ -13,3 +13,9 @@ http://download.csdn.net/detail/fanxiushu/9538188 驱动代码的接口部分代码，
 代码作为例子，并没提供实际的数据源，只是在main.cpp代码中简单的动态模拟了一段文字大小不断变化。
 你若有实际需要，可自行扩展功能，
 但是慎重申明，请勿使用本代码作为基础开发出具有欺骗性功能的摄像头从事欺诈活动.
+
+先生成并运行程序，监听端口在17896
+通过UDP将测试文件进行推流：
+.\ffmpeg -re -i D:\02_SystemMap\Desktop\big_buck_bunny.mp4 -c:v copy -c:a copy -f mpegts udp://localhost:17896
+
+通过VLC打开捕获设备，读取设备视频流

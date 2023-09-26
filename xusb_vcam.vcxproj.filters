@@ -35,5 +35,25 @@
     <ClInclude Include="src\uvc_vcam.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\atomic_ringbuffer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="ffmpeg\lib\avcodec.lib">
+      <Filter>Resource Files</Filter>
+    </Library>
+    <Library Include="ffmpeg\lib\avdevice.lib">
+      <Filter>Resource Files</Filter>
+    </Library>
+    <Library Include="ffmpeg\lib\avformat.lib">
+      <Filter>Resource Files</Filter>
+    </Library>
+    <Library Include="ffmpeg\lib\avutil.lib">
+      <Filter>Resource Files</Filter>
+    </Library>
+    <Library Include="ffmpeg\lib\swscale.lib">
+      <Filter>Resource Files</Filter>
+    </Library>
   </ItemGroup>
 </Project>
