@@ -9,6 +9,7 @@
 #include "virt_dev.h"
 #include "uvc_vcam.h"
 #include <iostream>
+#include <chrono>
 
 #define EP_ADDR    0x82 //用于视频流传输的端口
 
@@ -42,6 +43,7 @@ protected:
 	int frame_pos; ///当前帧的传输位置
 	unsigned char frame_flip; ///每个帧进行 0 和 1 翻转
 
+	std::chrono::time_point<std::chrono::high_resolution_clock> last_frame_time;
 	int frame_delay_msec; //每个帧的停留时间，默认 33 毫秒 ,用于控制速度 fps 
 	//
 	usb_device_descriptor dev_desc; ///
@@ -507,8 +509,8 @@ void uvc_vcam::descriptor(usbtx_header_t* hdr)
 
 void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 {
-	printf("vender type=%d,subtype=%d, request=0x%X, index=0x%X, value=0x%X,LEN=%d\n", 
-		hdr->vendor.type, hdr->vendor.subtype, hdr->vendor.request, hdr->vendor.index, hdr->vendor.value, hdr->data_length );
+	//printf("vender type=%d,subtype=%d, request=0x%X, index=0x%X, value=0x%X,LEN=%d\n", 
+	// 	hdr->vendor.type, hdr->vendor.subtype, hdr->vendor.request, hdr->vendor.index, hdr->vendor.value, hdr->data_length );
 	////
 	switch (hdr->vendor.request)
 	{
@@ -671,9 +673,16 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 	}
 	///
 	if (frame_pos <= 0 ) { //一个帧的开始
-		///
-		Sleep(frame_delay_msec); ///前一个帧停留一段时间
-		////
+
+		auto now = std::chrono::high_resolution_clock::now();
+		auto duration = std::chrono::duration_cast<std::chrono::nanoseconds>(now - last_frame_time);
+
+		int left_sleep_time = frame_delay_msec - (duration.count() / 1000000);
+
+		if (left_sleep_time > 0) {
+			Sleep(left_sleep_time); ///前一个帧停留一段时间
+		}
+
 		frame_t frame;
 		frame.buffer = frame_buffer; 
 		frame.length = frame_length;
@@ -688,6 +697,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		}
 		//////
 		frame_delay_msec = frame.delay_msec; ////
+		last_frame_time = frame.last_frame_time;
 	}
 	
 	/////

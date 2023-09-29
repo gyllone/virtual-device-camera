@@ -42,7 +42,7 @@ int frame_callback(frame_t* frame)
 			
 	frame_t rawFrame = p->pop();
 
-	std::cout << "queue size:" << p->size() << std::endl;
+	// std::cout << "queue size:" << p->size() << std::endl;
 
 	frame->height = rawFrame.height;
 	frame->width = rawFrame.width;
@@ -55,16 +55,18 @@ int frame_callback(frame_t* frame)
 		rawFrame.buffer = NULL;
 	}
 
-	frame->delay_msec = 33; ///每帧的停留时间， 毫秒， 
+	frame->delay_msec = 20; ///每帧的停留时间， 毫秒， 
+
+	frame->last_frame_time = std::chrono::high_resolution_clock::now();
 
 	return 0;
 }
 
-int udp_server_init(VideoParam* videoParam)
+int udp_server_init(VideoParam* videoParam, std::string port)
 {
 	avformat_network_init();
 
-	av_log_set_level(AV_LOG_TRACE);
+	av_log_set_level(AV_LOG_ERROR);
 
 	// 设置输入流参数
 	const AVInputFormat* format= av_find_input_format("rawvideo");
@@ -74,13 +76,16 @@ int udp_server_init(VideoParam* videoParam)
 	}
 
 	AVDictionary* format_opts = NULL;
-	av_dict_set(&format_opts, "pix_fmt", "yuyv422", 0);
+	av_dict_set(&format_opts, "pixel_format", "yuyv422", 0);
 	av_dict_set(&format_opts, "video_size", "1280x720", 0);
 	av_dict_set(&format_opts, "overrun_nonfatal", "1", 0);
 	av_dict_set(&format_opts, "fifo_size", "50000000", 0);
 
+	std::string udp_address = "udp://localhost:";
+	udp_address += port;
+
 	// 打开输入流
-	int ret = avformat_open_input(&videoParam->formatContext, "udp://localhost:17896", format, &format_opts);
+	int ret = avformat_open_input(&videoParam->formatContext, udp_address.c_str(), format, &format_opts);
 	if (ret != 0) {
 		char errorBuffer[AV_ERROR_MAX_STRING_SIZE];
 		av_strerror(ret, errorBuffer, AV_ERROR_MAX_STRING_SIZE);
@@ -112,6 +117,11 @@ int udp_server_init(VideoParam* videoParam)
 
 	// 初始化视频解码器
 	videoParam->codecParameters = videoParam->formatContext->streams[videoParam->videoStreamIndex]->codecpar;
+	videoParam->codecParameters->codec_id = AV_CODEC_ID_RAWVIDEO;
+	videoParam->codecParameters->format = AV_PIX_FMT_YUYV422;
+	videoParam->codecParameters->width = 1280;
+	videoParam->codecParameters->height = 720;
+
 	const AVCodec* codec = avcodec_find_decoder(videoParam->codecParameters->codec_id);
 	if (!codec) {
 		std::cerr << "Failed to find decoder" << std::endl;
@@ -125,7 +135,7 @@ int udp_server_init(VideoParam* videoParam)
 	}
 
 	if (avcodec_parameters_to_context(videoParam->codecContext, videoParam->codecParameters) < 0) {
-		std::cerr << "Failed to copy decoder param to context" << std::endl;
+		std::cerr << "Failed to convert parameters to context" << std::endl;
 		return -1;
 	}
 
@@ -147,21 +157,31 @@ int udp_server_deinit(VideoParam* videoParam)
 	return 0;
 }
 
+void udp_frame_to_buffer(AVFrame* frame, uint8_t *buffer) {
+	for (int i = 0; i < frame->height; i++) {
+		for (int j = 0; j < frame->width; j++) {
+			buffer[2 * frame->width * i + 2 * j] = frame->data[0][i * frame->width + j];
+			if (j % 2 == 0) {
+				buffer[2 * frame->width * i + 2 * j + 1] = frame->data[1][j / 2 + frame->width * i / 2];
+			} else {
+				buffer[2 * frame->width * i + 2 * j + 1] = frame->data[2][j / 2 + frame->width * i / 2];
+			}
+		}
+	}
+}
+
 void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQueue) {
-	// 读取并解码视频帧
+
 	AVPacket packet;
 
+	// 读取并解码视频帧
 	while (true) {
+
 		if (av_read_frame(param->formatContext, &packet) < 0) {
 			continue;
 		}
-		if (packet.stream_index != param->videoStreamIndex) {
-			continue;
-		}
 
-		AVFrame* frame = av_frame_alloc();
-		if (!frame) {
-			std::cerr << "Failed to alloc frame space" << std::endl;
+		if (packet.stream_index != param->videoStreamIndex) {
 			continue;
 		}
 
@@ -169,7 +189,12 @@ void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQue
 		int ret = avcodec_send_packet(param->codecContext, &packet);
 		if (ret < 0) {
 			std::cerr << "Error sending a packet for decoding" << std::endl;
-			av_frame_free(&frame);
+			continue;
+		}
+
+		AVFrame* frame = av_frame_alloc();
+		if (!frame) {
+			std::cerr << "Failed to alloc frame space" << std::endl;
 			continue;
 		}
 
@@ -184,10 +209,16 @@ void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQue
 
 			memset(g_frame_buffer, 0, OUTPUT_BUFFER_SIZE);
 
+			int buffer_length = av_image_get_buffer_size(AV_PIX_FMT_YUYV422, frame->width, frame->height, 1);
+			if (buffer_length <= 0) {
+				std::cerr << "Invalid buffer length" << std::endl;
+				break;
+			}
+
 			// 将解码后的帧数据复制到输出缓冲区中
-			int outputSize = av_image_copy_to_buffer(g_frame_buffer, OUTPUT_BUFFER_SIZE,
+			int outputSize = av_image_copy_to_buffer(g_frame_buffer, buffer_length,
 				frame->data, frame->linesize,
-				(enum AVPixelFormat)param->codecParameters->format, frame->width, frame->height, 1);
+				AV_PIX_FMT_YUYV422, frame->width, frame->height, 1);
 			if (outputSize < 0) {
 				std::cerr << "Error copying frame to buffer" << std::endl;
 				break;
@@ -200,8 +231,10 @@ void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQue
 				std::cerr << "Error copying frame to buffer" << std::endl;
 				break;
 			}
+
 			memset(raw_frame.buffer, 0xee, outputSize);
 			memcpy(raw_frame.buffer, g_frame_buffer, outputSize);
+			//udp_frame_to_buffer(frame, (uint8_t *)raw_frame.buffer);
 
 			raw_frame.data_length = outputSize;
 			raw_frame.length = outputSize;
@@ -213,12 +246,10 @@ void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQue
 
 		}
 
+		// 释放数据包资源
 		av_frame_free(&frame);
-
+		av_packet_unref(&packet);
 	}
-
-	// 释放数据包资源
-	av_packet_unref(&packet);
 }
 
 int main(int argc, char** argv)
@@ -226,6 +257,14 @@ int main(int argc, char** argv)
 	uvc_vcam_t uvc1;
 	VideoParam videoParam;
 	ProducerConsumerQueue<frame_t> frameQueue(frameBufferSize);
+
+	if (argc < 2) {
+		printf("Usage: ./%s <port>\n", argv[0]);
+		return 1;
+	}
+
+	std::string port = argv[1];
+	printf("Port: %s\n", port.c_str());
 
 	uvc1.pid = 0xcc10;
 	uvc1.vid = 0xbb10; //乱造， 不能与真实的重复
@@ -236,10 +275,12 @@ int main(int argc, char** argv)
 
 	void* vcam1 = vcam_create(&uvc1);
 
-	if (udp_server_init(&videoParam) != 0) {
+	if (udp_server_init(&videoParam, port) != 0) {
 		std::cout << "Failed to init udp server" << std::endl;
 		return -1;
 	}
+
+	printf("Start forwarding frame ...\n");
 
 	// 创建取帧线程
 	std::thread fetch_frame_thread(fetch_udp_frame, &videoParam, &frameQueue);

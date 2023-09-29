@@ -4,5 +4,6 @@
     <LocalDebuggerEnvironment>Path=$(SolutionDir)ffmpeg\bin
 $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerCommandArguments>17896</LocalDebuggerCommandArguments>
   </PropertyGroup>
 </Project>

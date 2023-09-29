@@ -2,6 +2,8 @@
 /////
 #pragma once
 
+#include <chrono>
+
 struct frame_t
 {
 	char* buffer;
@@ -10,6 +12,7 @@ struct frame_t
 	int   width;
 	int   height;
 	int   delay_msec; ///Õ£¡Ù ±º‰
+	std::chrono::time_point<std::chrono::high_resolution_clock> last_frame_time;
 	////
 	void* param;  ///
 };
