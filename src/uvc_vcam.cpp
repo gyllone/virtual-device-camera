@@ -8,6 +8,7 @@
 #include "uvc_struct.h"
 #include "virt_dev.h"
 #include "uvc_vcam.h"
+#include <iostream>
 
 #define EP_ADDR    0x82 //用于视频流传输的端口
 
@@ -526,8 +527,9 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 		{
 			if ( LOBYTE(hdr->vendor.index) == 1 ) { /// 视频流接口
 				if (hdr->data_length < 26) { printf("UVC 1.0  GET_CUR must use 26 bytes \n"); break; }
-				////
+
 				uvc_streaming_control* sc = (uvc_streaming_control*)hdr->data; 
+
 				sc->bmHint = 0x01; /// supported dwFrameInterval
 				sc->bFormatIndex = curr_format_index;
 				sc->bFrameIndex = curr_frame_index;
@@ -539,10 +541,10 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 				sc->wDelay = 0x0A; //// 停留 毫秒 ms ???
 				sc->dwMaxVideoFrameSize = frames[curr_frame_index - 1].width* frames[curr_frame_index - 1].height* (bitsPerPixel/8); ////
 				sc->dwMaxPayloadTransferSize = 1024; //// ???? 
-				//////
-				hdr->result = 0; ////
+				hdr->result = 0; 
 			}
 		}
+		break;
 
 	case UVC_SET_CUR:
 		{
@@ -556,7 +558,7 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 				curr_format_index = sc->bFormatIndex;
 				curr_frame_index = sc->bFrameIndex;
 
-				hdr->result = 0; /////
+				hdr->result = 0;
 			}
 		}
 		break;

@@ -35,7 +35,7 @@
     <ClInclude Include="src\uvc_vcam.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\atomic_ringbuffer.hpp">
+    <ClInclude Include="src\ProducerConsumerQueue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

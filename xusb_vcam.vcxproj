@@ -76,6 +76,7 @@
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>$(ProjectDir)\ffmpeg\include\;$(IncludePath)</IncludePath>
     <LibraryPath>$(ProjectDir)\ffmpeg\lib\;$(LibraryPath)</LibraryPath>
+    <LibraryWPath>$(LibraryWPath)</LibraryWPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
@@ -157,7 +158,7 @@
     <ClCompile Include="src\virt_dev.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\atomic_ringbuffer.hpp" />
+    <ClInclude Include="src\ProducerConsumerQueue.h" />
     <ClInclude Include="src\uvc_struct.h" />
     <ClInclude Include="src\uvc_vcam.h" />
     <ClInclude Include="src\virt_dev.h" />
