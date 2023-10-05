@@ -1,4 +1,4 @@
-//// By Fanxiushu 2016-10-04
+ï»¿//// By Fanxiushu 2016-10-04
 /////
 #pragma once
 
@@ -8,10 +8,10 @@ struct frame_t
 {
 	char* buffer;
 	int   length;
-	int   data_length;
+	// int   data_length;
 	int   width;
 	int   height;
-	int   delay_msec; ///Í£ÁôÊ±¼ä
+	int   delay_msec; ///åœç•™æ—¶é—´
 	std::chrono::time_point<std::chrono::high_resolution_clock> last_frame_time;
 	////
 	void* param;  ///
@@ -30,7 +30,7 @@ struct uvc_vcam_t
 };
 
 //// function
-void* vcam_create(uvc_vcam_t* uvc);
+void* vcam_create(uvc_vcam_t* uvc, int width, int height);
 
 void vcam_destroy(void* handle);
 

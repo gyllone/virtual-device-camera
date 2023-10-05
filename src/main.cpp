@@ -1,23 +1,22 @@
-//////Fanxiushu 2016-10-06
+ï»¿//////Fanxiushu 2016-10-06
 
 #include <Windows.h>
 #include <stdio.h>
 #include <iostream>
 #include <thread>
 #include <vector>
+#include <mutex>
+#include <string>
 #include "uvc_vcam.h"
-#include "ProducerConsumerQueue.h"
 
 extern "C" {
-#include <libavformat/avformat.h>
-#include <libavcodec/avcodec.h>
-#include <libswscale/swscale.h>
-#include <libavutil/imgutils.h>
-#include <libavutil/log.h>
-#include <libavutil/error.h>
+	#include <libavformat/avformat.h>
+	#include <libavcodec/avcodec.h>
+	#include <libswscale/swscale.h>
+	#include <libavutil/imgutils.h>
+	#include <libavutil/log.h>
+	#include <libavutil/error.h>
 }
-
-static const std::size_t frameBufferSize = 1000;
 
 struct VideoParam
 {
@@ -29,46 +28,58 @@ struct VideoParam
 	VideoParam() : formatContext(nullptr), codecContext(nullptr), codecParameters(nullptr), videoStreamIndex(-1) {}
 };
 
+struct LockedFrame
+{
+	static const int SIZE = 10000000;
 
-static const int OUTPUT_BUFFER_SIZE = 1920 * 1080 * 4;
+	std::mutex mutex;
 
-static uint8_t g_frame_buffer[OUTPUT_BUFFER_SIZE];
+	char* buffer;
+	int   length;
+	int   width;
+	int   height;
 
+	LockedFrame() : length(0), width(0), height(0) {
+		buffer = (char*)malloc(SIZE);
+	}
+
+	~LockedFrame() { free(buffer); }
+};
 
 int frame_callback(frame_t* frame)
 {
-	ProducerConsumerQueue<frame_t>* p = (ProducerConsumerQueue<frame_t>*)frame->param;
-    memset(frame->buffer, 0xee, frame->length); 
-			
-	frame_t rawFrame = p->pop();
+	LockedFrame* locked_frame = (LockedFrame*)frame->param;
+	
+	std::unique_lock<std::mutex> _lock(locked_frame->mutex);
 
-	// std::cout << "queue size:" << p->size() << std::endl;
-
-	frame->height = rawFrame.height;
-	frame->width = rawFrame.width;
-	frame->length = rawFrame.length;
-
-	memcpy(frame->buffer, rawFrame.buffer, rawFrame.length);
-
-	if (rawFrame.buffer) {
-		free(rawFrame.buffer);
-		rawFrame.buffer = NULL;
+	if (frame->length != locked_frame->length) {
+		std::cerr << "Error inconsistent frame length, expect: " << frame->length << ", actual: " << locked_frame->length << std::endl;
+		return -1;
+	}
+	if (frame->width != locked_frame->width) {
+		std::cerr << "Error inconsistent frame width, expect: " << frame->width << ", actual: " << locked_frame->width << std::endl;
+		return -1;
+	}
+	if (frame->height != locked_frame->height) {
+		std::cerr << "Error inconsistent frame height, expect: " << frame->height << ", actual: " << locked_frame->height << std::endl;
+		return -1;
 	}
 
-	frame->delay_msec = 20; ///Ã¿Ö¡µÄÍ£ÁôÊ±¼ä£¬ ºÁÃë£¬ 
+	memcpy(frame->buffer, locked_frame->buffer, frame->length);
 
+	frame->delay_msec = 33; /// set to 33ms
 	frame->last_frame_time = std::chrono::high_resolution_clock::now();
 
 	return 0;
 }
 
-int udp_server_init(VideoParam* videoParam, std::string port)
+int udp_server_init(VideoParam* videoParam, std::string port, int width, int height)
 {
 	avformat_network_init();
 
 	av_log_set_level(AV_LOG_ERROR);
 
-	// ÉèÖÃÊäÈëÁ÷²ÎÊý
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7
 	const AVInputFormat* format= av_find_input_format("rawvideo");
 	if (!format) {
 		std::cerr << "Failed to find input format" << std::endl;
@@ -76,15 +87,16 @@ int udp_server_init(VideoParam* videoParam, std::string port)
 	}
 
 	AVDictionary* format_opts = NULL;
-	av_dict_set(&format_opts, "pixel_format", "yuyv422", 0);
-	av_dict_set(&format_opts, "video_size", "1280x720", 0);
+	std::string video_size = std::to_string(width) + "x" + std::to_string(height);
+	av_dict_set(&format_opts, "pixel_format", "bgr24", 0); // yuyv422
+	av_dict_set(&format_opts, "video_size", video_size.c_str(), 0);
 	av_dict_set(&format_opts, "overrun_nonfatal", "1", 0);
 	av_dict_set(&format_opts, "fifo_size", "50000000", 0);
 
-	std::string udp_address = "udp://localhost:";
+	std::string udp_address = "udp://127.0.0.1:";
 	udp_address += port;
 
-	// ´ò¿ªÊäÈëÁ÷
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7
 	int ret = avformat_open_input(&videoParam->formatContext, udp_address.c_str(), format, &format_opts);
 	if (ret != 0) {
 		char errorBuffer[AV_ERROR_MAX_STRING_SIZE];
@@ -93,14 +105,14 @@ int udp_server_init(VideoParam* videoParam, std::string port)
 		return -1;
 	}
 
-	// ¶ÁÈ¡Êý¾ÝÁ÷ÐÅÏ¢
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½0ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½4
 	if (avformat_find_stream_info(videoParam->formatContext, nullptr) < 0) {
-		// ´¦Àí¶ÁÈ¡Êý¾ÝÁ÷ÐÅÏ¢Ê§°ÜµÄÇé¿ö
+		// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½0ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½4ï¿½0ï¿½2ï¿½1ï¿½7ï¿½1ï¿½9ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7
 		std::cerr << "Failed to read input stream info" << std::endl;
 		return -1;
 	}
 
-	// Ñ°ÕÒÊÓÆµÁ÷Ë÷Òý
+	// ï¿½0ï¿½0ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½1ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7
 	videoParam->videoStreamIndex = -1;
 	for (unsigned int i = 0; i < videoParam->formatContext->nb_streams; i++) {
 		if (videoParam->formatContext->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
@@ -110,17 +122,17 @@ int udp_server_init(VideoParam* videoParam, std::string port)
 	}
 
 	if (videoParam->videoStreamIndex == -1) {
-		// ´¦ÀíÎ´ÕÒµ½ÊÓÆµÁ÷µÄÇé¿ö
+		// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½Ä„1ï¿½7ï¿½0ï¿½9ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½1ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7
 		std::cerr << "Failed to find input stream" << std::endl;
 		return -1;
 	}
 
-	// ³õÊ¼»¯ÊÓÆµ½âÂëÆ÷
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½3ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½1ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7
 	videoParam->codecParameters = videoParam->formatContext->streams[videoParam->videoStreamIndex]->codecpar;
 	videoParam->codecParameters->codec_id = AV_CODEC_ID_RAWVIDEO;
-	videoParam->codecParameters->format = AV_PIX_FMT_YUYV422;
-	videoParam->codecParameters->width = 1280;
-	videoParam->codecParameters->height = 720;
+	videoParam->codecParameters->format = AV_PIX_FMT_BGR24; // yuyv422
+	videoParam->codecParameters->width = width;
+	videoParam->codecParameters->height = height;
 
 	const AVCodec* codec = avcodec_find_decoder(videoParam->codecParameters->codec_id);
 	if (!codec) {
@@ -149,7 +161,7 @@ int udp_server_init(VideoParam* videoParam, std::string port)
 
 int udp_server_deinit(VideoParam* videoParam)
 {
-	// ÇåÀí×ÊÔ´
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½6
 	avcodec_close(videoParam->codecContext);
 	avformat_close_input(&videoParam->formatContext);
 	avformat_network_deinit();
@@ -157,26 +169,12 @@ int udp_server_deinit(VideoParam* videoParam)
 	return 0;
 }
 
-void udp_frame_to_buffer(AVFrame* frame, uint8_t *buffer) {
-	for (int i = 0; i < frame->height; i++) {
-		for (int j = 0; j < frame->width; j++) {
-			buffer[2 * frame->width * i + 2 * j] = frame->data[0][i * frame->width + j];
-			if (j % 2 == 0) {
-				buffer[2 * frame->width * i + 2 * j + 1] = frame->data[1][j / 2 + frame->width * i / 2];
-			} else {
-				buffer[2 * frame->width * i + 2 * j + 1] = frame->data[2][j / 2 + frame->width * i / 2];
-			}
-		}
-	}
-}
-
-void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQueue) {
+void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
 
 	AVPacket packet;
 
-	// ¶ÁÈ¡²¢½âÂëÊÓÆµÖ¡
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½0ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½1ï¿½0ï¿½5
 	while (true) {
-
 		if (av_read_frame(param->formatContext, &packet) < 0) {
 			continue;
 		}
@@ -185,7 +183,7 @@ void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQue
 			continue;
 		}
 
-		// ½âÂëÊÓÆµÖ¡
+		// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½1ï¿½0ï¿½5
 		int ret = avcodec_send_packet(param->codecContext, &packet);
 		if (ret < 0) {
 			std::cerr << "Error sending a packet for decoding" << std::endl;
@@ -203,50 +201,42 @@ void fetch_udp_frame(VideoParam* param, ProducerConsumerQueue<frame_t>* frameQue
 			if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
 				break;
 			else if (ret < 0) {
-				std::cerr << "Error during decoding" << std::endl;
+				std::cerr << "Error decoding frame" << std::endl;
 				break;
 			}
 
-			memset(g_frame_buffer, 0, OUTPUT_BUFFER_SIZE);
-
-			int buffer_length = av_image_get_buffer_size(AV_PIX_FMT_YUYV422, frame->width, frame->height, 1);
-			if (buffer_length <= 0) {
-				std::cerr << "Invalid buffer length" << std::endl;
+			int buffer_length = av_image_get_buffer_size(AV_PIX_FMT_BGR24, frame->width, frame->height, 1); // yuyv422
+			if (buffer_length < 0) {
+				std::cerr << "Error getting buffer size" << std::endl;
+				break;
+			}
+			if (buffer_length > l_frame->SIZE) {
+				std::cerr << "Insufficient locked frame buffer size" << std::endl;
 				break;
 			}
 
-			// ½«½âÂëºóµÄÖ¡Êý¾Ý¸´ÖÆµ½Êä³ö»º³åÇøÖÐ
-			int outputSize = av_image_copy_to_buffer(g_frame_buffer, buffer_length,
-				frame->data, frame->linesize,
-				AV_PIX_FMT_YUYV422, frame->width, frame->height, 1);
-			if (outputSize < 0) {
+			std::unique_lock<std::mutex> _lock(l_frame->mutex);
+
+			int output_length = av_image_copy_to_buffer(
+				(uint8_t*)l_frame->buffer,
+				buffer_length,
+				frame->data,
+				frame->linesize,
+				AV_PIX_FMT_BGR24, // yuyv422
+				frame->width,
+				frame->height,
+				1
+			);
+			if (output_length < 0) {
 				std::cerr << "Error copying frame to buffer" << std::endl;
 				break;
 			}
-
-			// ½«Ö¡Êý¾Ý±£´æµ½ringBufferÖÐ
-			frame_t raw_frame = { 0 };
-			raw_frame.buffer = (char*)malloc(outputSize);
-			if (NULL == raw_frame.buffer) {
-				std::cerr << "Error copying frame to buffer" << std::endl;
-				break;
-			}
-
-			memset(raw_frame.buffer, 0xee, outputSize);
-			memcpy(raw_frame.buffer, g_frame_buffer, outputSize);
-			//udp_frame_to_buffer(frame, (uint8_t *)raw_frame.buffer);
-
-			raw_frame.data_length = outputSize;
-			raw_frame.length = outputSize;
-			raw_frame.length = outputSize;
-			raw_frame.width = frame->width;
-			raw_frame.height = frame->height;
-
-			frameQueue->push(raw_frame);
-
+			l_frame->length = output_length;
+			l_frame->width = frame->width;
+			l_frame->height = frame->height;
 		}
 
-		// ÊÍ·ÅÊý¾Ý°ü×ÊÔ´
+		// ï¿½1ï¿½7ï¿½0ï¿½5ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½8ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½6
 		av_frame_free(&frame);
 		av_packet_unref(&packet);
 	}
@@ -256,37 +246,68 @@ int main(int argc, char** argv)
 {
 	uvc_vcam_t uvc1;
 	VideoParam videoParam;
-	ProducerConsumerQueue<frame_t> frameQueue(frameBufferSize);
+	LockedFrame locked_frame;
 
-	if (argc < 2) {
-		printf("Usage: ./%s <port>\n", argv[0]);
-		return 1;
-	}
-
-	std::string port = argv[1];
-	printf("Port: %s\n", port.c_str());
-
-	uvc1.pid = 0xcc10;
-	uvc1.vid = 0xbb10; //ÂÒÔì£¬ ²»ÄÜÓëÕæÊµµÄÖØ¸´
-	uvc1.manu_fact = "Fanxiushu";
-	uvc1.product = "test Virtual USB Camera";
-	uvc1.frame_callback = frame_callback;
-	uvc1.param = &frameQueue;
-
-	void* vcam1 = vcam_create(&uvc1);
-
-	if (udp_server_init(&videoParam, port) != 0) {
-		std::cout << "Failed to init udp server" << std::endl;
+	if (argc < 3) {
+		std::cerr << "Usage: " << argv[0] << " <port> <resolution>" << std::endl;
 		return -1;
 	}
 
-	printf("Start forwarding frame ...\n");
+	std::string port = argv[1];
+	std::string resolution = argv[2];
+	printf("Port: %s, Resolution: %s\n", port.c_str(), resolution.c_str());
 
-	// ´´½¨È¡Ö¡Ïß³Ì
-	std::thread fetch_frame_thread(fetch_udp_frame, &videoParam, &frameQueue);
-	
-	printf("any key exit\n");
-	getchar();
+	int width, height;
+	if (resolution == "320x240") {
+		width = 320;
+		height = 240;
+	} else if (resolution == "640x480") {
+		width = 640;
+		height = 480;
+	} else if (resolution == "720x480") {
+		width = 720;
+		height = 480;
+	} else if (resolution == "1280x720") {
+		width = 1280;
+		height = 720;
+	} else if (resolution == "1280x960") {
+		width = 1280;
+		height = 960;
+	} else if (resolution == "1366x768") {
+		width = 1366;
+		height = 768;
+	} else if (resolution == "1920x1080") {
+		width = 1920;
+		height = 1080;
+	} else {
+		std::cerr << "Unrecognized resolution: " << resolution << std::endl;
+		return -2;
+	}
+
+	uvc1.pid = 0xcc10;
+	uvc1.vid = 0xbb10; //ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½3ï¿½9 ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½6ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½6ï¿½1ï¿½7
+	uvc1.manu_fact = "Fanxiushu";
+	uvc1.product = "test Virtual USB Camera";
+	uvc1.frame_callback = frame_callback;
+	uvc1.param = &locked_frame;
+
+	void* vcam1 = vcam_create(&uvc1, width, height);
+	if (vcam1 == NULL) {
+		std::cerr << "Failed to create virtual camera" << std::endl;
+		return -3;
+	}
+
+	if (udp_server_init(&videoParam, port, width, height) != 0) {
+		std::cerr << "Failed to init udp server" << std::endl;
+		return -4;
+	}
+
+	printf("Start forwarding frame...\n");
+
+	// ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½1ï¿½7ï¿½0ï¿½0ï¿½0ï¿½5ï¿½1ï¿½7ï¿½1ï¿½9ï¿½1ï¿½7
+	std::thread fetch_frame_thread(refresh_udp_frame, &videoParam, &locked_frame);
+
+	fetch_frame_thread.join();
 
 	vcam_destroy(vcam1);
 	udp_server_deinit(&videoParam);

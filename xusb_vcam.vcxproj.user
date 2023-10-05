@@ -4,6 +4,11 @@
     <LocalDebuggerEnvironment>Path=$(SolutionDir)ffmpeg\bin
 $(LocalDebuggerEnvironment)</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
-    <LocalDebuggerCommandArguments>17896</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>8899 640x480</LocalDebuggerCommandArguments>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LocalDebuggerEnvironment>Path=$(SolutionDir)ffmpeg\bin</LocalDebuggerEnvironment>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerCommandArguments>8899 640x480</LocalDebuggerCommandArguments>
   </PropertyGroup>
 </Project>

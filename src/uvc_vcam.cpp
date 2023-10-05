@@ -1,7 +1,7 @@
-/// by fanxiushu 2016-10-01
-///·ûºÏ USB Video Class Ð­ÒéµÄÉãÏñÍ· °æ±¾ 1.0
-///Çý¶¯½Ó¿ÚÀ´×Ô±¾ÈË¿ª·¢µÄÐéÄâUSBÇý¶¯¡£
-///´¦ÀíÁËÖ÷ÒªµÄ²¿·ÖÐ­Òé, ÈçÐèÒªÍêÉÆ£¬¿ÉÔÚ´Ë´úÂë»ù´¡ÉÏÐÞ¸ÄÍêÉÆ
+ï»¿/// by fanxiushu 2016-10-01
+///ï¿½ï¿½ï¿½ï¿½ USB Video Class Ð­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í· ï¿½æ±¾ 1.0
+///ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½Ô±ï¿½ï¿½Ë¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½USBï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+///ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Ä²ï¿½ï¿½ï¿½Ð­ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½Æ£ï¿½ï¿½ï¿½ï¿½Ú´Ë´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸ï¿½ï¿½ï¿½ï¿½ï¿½
 
 ////
 #include <Windows.h>
@@ -11,14 +11,14 @@
 #include <iostream>
 #include <chrono>
 
-#define EP_ADDR    0x82 //ÓÃÓÚÊÓÆµÁ÷´«ÊäµÄ¶Ë¿Ú
+#define EP_ADDR    0x82 //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¶Ë¿ï¿½
 
 class uvc_vcam
 {
 protected:
-	int curr_config;      ///µ±Ç°ÅäÖÃ½Ó¿Ú
-	int curr_interface;   ///µ±Ç°½Ó¿Ú
-	int curr_alt_setting; ////µ±Ç°½Ó¿ÚµÄÑ¡Ôñ×Ó
+	int curr_config;      ///ï¿½ï¿½Ç°ï¿½ï¿½ï¿½Ã½Ó¿ï¿½
+	int curr_interface;   ///ï¿½ï¿½Ç°ï¿½Ó¿ï¿½
+	int curr_alt_setting; ////ï¿½ï¿½Ç°ï¿½Ó¿Úµï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½
 
 	int curr_format_index;
 	int curr_frame_index; 
@@ -37,20 +37,20 @@ protected:
 		int height; 
 	}frames[10]; ///
 
-	///ÓÃÓÚÊÓÆµ´«Êä¹ý³Ì
+	///ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	int frame_length;
 	char* frame_buffer;
-	int frame_pos; ///µ±Ç°Ö¡µÄ´«ÊäÎ»ÖÃ
-	unsigned char frame_flip; ///Ã¿¸öÖ¡½øÐÐ 0 ºÍ 1 ·­×ª
+	int frame_pos; ///ï¿½ï¿½Ç°Ö¡ï¿½Ä´ï¿½ï¿½ï¿½Î»ï¿½ï¿½
+	unsigned char frame_flip; ///Ã¿ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½ 0 ï¿½ï¿½ 1 ï¿½ï¿½×ª
 
 	std::chrono::time_point<std::chrono::high_resolution_clock> last_frame_time;
-	int frame_delay_msec; //Ã¿¸öÖ¡µÄÍ£ÁôÊ±¼ä£¬Ä¬ÈÏ 33 ºÁÃë ,ÓÃÓÚ¿ØÖÆËÙ¶È fps 
+	int frame_delay_msec; //Ã¿ï¿½ï¿½Ö¡ï¿½ï¿½Í£ï¿½ï¿½Ê±ï¿½ä£¬Ä¬ï¿½ï¿½ 33 ï¿½ï¿½ï¿½ï¿½ ,ï¿½ï¿½ï¿½Ú¿ï¿½ï¿½ï¿½ï¿½Ù¶ï¿½ fps 
 	//
 	usb_device_descriptor dev_desc; ///
 	///
 	char str_buffer[1*1024];
 	int  str_count;
-	usb_string_descriptor* str_desc[10]; //¶¨Òå10¸ö£¬ÆäÊµ¾Í 0,1,2
+	usb_string_descriptor* str_desc[10]; //ï¿½ï¿½ï¿½ï¿½10ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½ 0,1,2
 	///
 	char cfg_buffer[16*1024];
 	int  cfg_length; ///
@@ -75,42 +75,47 @@ protected:
 	}
 	void loop();
 
-	void descriptor(usbtx_header_t* hdr); //´¦ÀíÃèÊöÏà¹Ø
+	void descriptor(usbtx_header_t* hdr); //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	void vendor_control(usbtx_header_t* hdr); //
 	void control_transfer(usbtx_header_t* hdr); //
 	void iso_transfer(usbtx_header_t* hdr);
-	int  video_encode(unsigned char* vid_buf, int vid_len); //Ã¿¸öiso packet¶¼µÃÓÐ¸öplayer header
+	int  video_encode(unsigned char* vid_buf, int vid_len); //Ã¿ï¿½ï¿½iso packetï¿½ï¿½ï¿½ï¿½ï¿½Ð¸ï¿½player header
 
 public:
-	uvc_vcam();
+	uvc_vcam(int width, int height);
 	~uvc_vcam();
 	////
 public:
 	int create( struct uvc_vcam_t* uvc );
 };
 
-uvc_vcam::uvc_vcam()
+uvc_vcam::uvc_vcam(int width, int height)
 {
 	curr_config = -1;
 	curr_interface = -1;
-	curr_alt_setting = -1; ///-1 ±íÊ¾µ±Ç°Ã»Ñ¡ÔñÈÎºÎ½Ó¿Ú
+	curr_alt_setting = -1; ///-1 ï¿½ï¿½Ê¾ï¿½ï¿½Ç°Ã»Ñ¡ï¿½ï¿½ï¿½ÎºÎ½Ó¿ï¿½
 
-	curr_format_index = 1; //Ä¬ÈÏ
-	curr_frame_index = 1; ///Ä¬ÈÏÖµ
+	curr_format_index = 1; //Ä¬ï¿½ï¿½
+	curr_frame_index = 1; ///Ä¬ï¿½ï¿½Öµ
 	////
 	iso_ep_addr = EP_ADDR;
 
 	format_count = 1; ///
-//	guidFormat = { 0xe436eb7d, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };// MEDIASUBTYPE_RGB24 
-//	bitsPerPixel = 24; /// RGB ÈýÔ­É«
+    guidFormat = { 0xe436eb7d, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };// MEDIASUBTYPE_RGB24 
+    bitsPerPixel = 24; /// RGB ï¿½ï¿½Ô­É«
 
-	guidFormat = { 0x32595559, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71 } }; // MEDIASUBTYPE_YUY2
-	bitsPerPixel = 16; //// YUY2 
+	// guidFormat = { 0x32595559, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71 } }; // MEDIASUBTYPE_YUY2
+	// bitsPerPixel = 16; //// YUY2 
 	/////
-	frame_count = 3; ///
-	frames[0] = { 640, 480 };
-	frames[1] = { 1920, 1080};
-	frames[2] = { 1280,  720 };
+	frame_count = 1; /// support only 1
+	frames[0] = { width, height };
+	// frames[0] = { 320, 240 };
+	// frames[1] = { 640, 480 };
+	// frames[2] = { 720, 480 };
+	// frames[3] = { 1280, 720 };
+	// frames[4] = { 1280, 960 };
+	// frames[5] = { 1366, 768 };
+	// frames[6] = { 1920, 1080 };
 	//////
 	usb_ptr = NULL; ///
 	hThread = NULL; ///
@@ -140,7 +145,7 @@ uvc_vcam::~uvc_vcam()
 		virt_usb_close(usb_ptr);
 	}
 	////
-	if (frame_buffer)free(frame_buffer); 
+	if (frame_buffer) free(frame_buffer); 
 }
 
 void uvc_vcam::fill_dev_desc(unsigned short pid, unsigned int vid)
@@ -148,17 +153,17 @@ void uvc_vcam::fill_dev_desc(unsigned short pid, unsigned int vid)
 	dev_desc.bLength = 0x12;  // length 18
 	dev_desc.bDescriptorType = 0x01;  // type 1
 	dev_desc.bcdUSB = 0x0200; // usb 2.0
-	dev_desc.bDeviceClass = 0xEF; // ¹Ì¶¨Îªef £¬±íÊ¾ÊÇmiscÉè±¸
+	dev_desc.bDeviceClass = 0xEF; // ï¿½Ì¶ï¿½Îªef ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½miscï¿½è±¸
 	dev_desc.bDeviceSubClass = 0x02; // common class
 	dev_desc.bDeviceProtocol = 0x01; //Interface Association Descriptor
 	dev_desc.bMaxPacketSize0 = 0x40; // 64
 	dev_desc.idVendor = vid;
 	dev_desc.idProduct = pid;
-	dev_desc.bcdDevice = 0x00; /// Éè±¸³ö³§±àºÅ
-	dev_desc.iManufacturer = 0x01; // ³§ÉÌÐÅÏ¢ÐòºÅ£¬¹Ì¶¨Îª1 
-	dev_desc.iProduct = 0x02;     //²úÆ·ÐÅÏ¢ÐòºÅ£¬¹Ì¶¨2
-	dev_desc.iSerialNumber = 0x00; //ÎÞÐòÁÐºÅ
-	dev_desc.bNumConfigurations = 1; //Ò»¸öÅäÖÃÃèÊö·û
+	dev_desc.bcdDevice = 0x00; /// ï¿½è±¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	dev_desc.iManufacturer = 0x01; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Å£ï¿½ï¿½Ì¶ï¿½Îª1 
+	dev_desc.iProduct = 0x02;     //ï¿½ï¿½Æ·ï¿½ï¿½Ï¢ï¿½ï¿½Å£ï¿½ï¿½Ì¶ï¿½2
+	dev_desc.iSerialNumber = 0x00; //ï¿½ï¿½ï¿½ï¿½ï¿½Ðºï¿½
+	dev_desc.bNumConfigurations = 1; //Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 void uvc_vcam::fill_str_desc(const char* manu_fact, const char* product)
@@ -188,17 +193,17 @@ void uvc_vcam::fill_str_desc(const char* manu_fact, const char* product)
 
 void uvc_vcam::fill_cfg_desc()
 {
-	//ÅäÖÃÃèÊö·û
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	cfg_desc = (usb_config_descriptor*)cfg_buffer; ///
 	////
 	cfg_desc->bLength = 0x09; /// Length
 	cfg_desc->bDescriptorType = 0x02; /// config
 	cfg_desc->wTotalLength = 9; /// modified 
-	cfg_desc->bNumInterfaces = 2; ///Á½¸ö½Ó¿Ú£¬Ò»¸ö video control interface, Ò»¸ö video stream interface
+	cfg_desc->bNumInterfaces = 2; ///ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½Ò»ï¿½ï¿½ video control interface, Ò»ï¿½ï¿½ video stream interface
 	cfg_desc->bConfigurationValue = 1;
 	cfg_desc->iConfiguration = 0; ///
-	cfg_desc->bmAttributes = 0x80;///µçÔ´Ä£Ê½£¬Ëæ±ãÂÒÌî
-	cfg_desc->bMaxPower = 0x40; //×î´óµçÁ÷£¬ÂÒÌî
+	cfg_desc->bmAttributes = 0x80;///ï¿½ï¿½Ô´Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	cfg_desc->bMaxPower = 0x40; //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	
 	///// IAD Descriptor 
 	usb_interface_assoc_descriptor* iad = (usb_interface_assoc_descriptor*)( (char*)cfg_desc + cfg_desc->bLength );
@@ -217,7 +222,7 @@ void uvc_vcam::fill_cfg_desc()
 	intr->bDescriptorType = 0x04; /// interface descriptor
 	intr->bInterfaceNumber = 0;
 	intr->bAlternateSetting = 0; 
-	intr->bNumEndpoints = 0x00; // 0x01; /// (Ò»¸ö) 0¸ö intrrupt endpoint ×öÊ²Ã´ÓÃµÄ £¿ ???--------------
+	intr->bNumEndpoints = 0x00; // 0x01; /// (Ò»ï¿½ï¿½) 0ï¿½ï¿½ intrrupt endpoint ï¿½ï¿½Ê²Ã´ï¿½Ãµï¿½ ï¿½ï¿½ ???--------------
 	intr->bInterfaceClass = 0x0E; // video 
 	intr->bInterfaceSubClass = 0x01; /// video control
 	intr->bInterfaceProtocol = 0x00; //
@@ -229,10 +234,10 @@ void uvc_vcam::fill_cfg_desc()
 	vchdr->bDescriptorType = 0x24; /// video control interface
 	vchdr->bDescriptorSubType = 0x01; /// video control header
 	vchdr->bcdUVC = 0x0100; /// UVC 1.0
-	vchdr->wTotalLength = 0x4F; ////×Ü³¤¶È, 79, µ½ Video Control Extension Unit Descriptor ½áÊø
+	vchdr->wTotalLength = 0x4F; ////ï¿½Ü³ï¿½ï¿½ï¿½, 79, ï¿½ï¿½ Video Control Extension Unit Descriptor ï¿½ï¿½ï¿½ï¿½
 	vchdr->dwClockFrequency = 0x01C9C380; // (30 MHz)
-	vchdr->bInCollection = 0x01; /// ÓÐ1¸östream ÊôÓÚÕâ¸övideo control
-	vchdr->baInterfaceNr[0] = 0x01; ///Õâ¸ö stream µÄinterfacenumber
+	vchdr->bInCollection = 0x01; /// ï¿½ï¿½1ï¿½ï¿½stream ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½video control
+	vchdr->baInterfaceNr[0] = 0x01; ///ï¿½ï¿½ï¿½ stream ï¿½ï¿½interfacenumber
 
 	/////Video Control Input Terminal Descriptor 
 	uvc_camera_terminal_descriptor* ctd = (uvc_camera_terminal_descriptor*)((char*)vchdr + vchdr->bLength);
@@ -241,8 +246,8 @@ void uvc_vcam::fill_cfg_desc()
 	ctd->bDescriptorSubType = 0x02; // input termal
 	ctd->bTerminalID = 0x01; //// ID Î¨Ò»Öµ
 	ctd->wTerminalType = 0x0201; //// ITT_CAMERA
-	ctd->bAssocTerminal = 0x00; //²»¹ØÁªµ½ output termal destripor
-	ctd->iTerminal = 0; ///string index , 0,²»´æÔÚÃèÊö
+	ctd->bAssocTerminal = 0x00; //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ output termal destripor
+	ctd->iTerminal = 0; ///string index , 0,ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	ctd->wObjectiveFocalLengthMax = 0;
 	ctd->wObjectiveFocalLengthMin = 0;
 	ctd->wOcularFocalLength = 0;
@@ -259,7 +264,7 @@ void uvc_vcam::fill_cfg_desc()
 	pud->bSourceID = 0x01; ////
 	pud->wMaxMultiplier = 0x00;
 	pud->bControlSize = 0x02; 
-	pud->bmControls[0] = 0x7B; ///ÁÁ¶È£¬¶Ô±È¶ÈµÈµÈÐÅÏ¢
+	pud->bmControls[0] = 0x7B; ///ï¿½ï¿½ï¿½È£ï¿½ï¿½Ô±È¶ÈµÈµï¿½ï¿½ï¿½Ï¢
 	pud->bmControls[1] = 0x17; ///
 	pud->iProcessing = 0; ///
 
@@ -270,7 +275,7 @@ void uvc_vcam::fill_cfg_desc()
 	otd->bDescriptorSubType = 0x03; // output terminal
 	otd->bTerminalID = 0x03; /// ID 
 	otd->wTerminalType = 0x0101; /// TT_STREMAING
-	otd->bAssocTerminal = 0x00; //Ã»ÓÐ¹ØÁª
+	otd->bAssocTerminal = 0x00; //Ã»ï¿½Ð¹ï¿½ï¿½ï¿½
 	otd->bSourceID = 0x02; ////
 	otd->iTerminal = 0; ////
 
@@ -283,7 +288,7 @@ void uvc_vcam::fill_cfg_desc()
 	// {88F04DA6-F713-454A-B625-3793AE447516}
 	static const GUID g =
 	{ 0x88f04da6, 0xf713, 0x454a,{ 0xb6, 0x25, 0x37, 0x93, 0xae, 0x44, 0x75, 0x16 } };
-	memcpy(eud->guidExtensionCode, &g, sizeof(GUID)); //// ¸ÉÂïÓÃµÄ £¿£¿£¿
+	memcpy(eud->guidExtensionCode, &g, sizeof(GUID)); //// ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	eud->bNumControls = 0x08; /// ??
 	eud->bNrInPins = 0x01; ////
 	eud->baSourceID[0] = 0x01; //// sourid 
@@ -313,13 +318,13 @@ void uvc_vcam::fill_cfg_desc()
 	vshdr->bLength = 0x0E; // Length 14
 	vshdr->bDescriptorType = 0x24; /// video stream interface
 	vshdr->bDescriptorSubType = 0x01; ///input header
-	vshdr->bNumFormats = 0x01; /// Ò»¸ö¸ñÊ½»¯ÐÅÏ¢
-	vshdr->wTotalLength = 14 + 27 + frame_count* 34 + 6 ; ///  ×Ü³¤¶È ,µ½ VS Color Matching Descriptor Descriptor½áÊø
+	vshdr->bNumFormats = 0x01; /// Ò»ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½Ï¢
+	vshdr->wTotalLength = 14 + 27 + frame_count* 34 + 6 ; ///  ï¿½Ü³ï¿½ï¿½ï¿½ ,ï¿½ï¿½ VS Color Matching Descriptor Descriptorï¿½ï¿½ï¿½ï¿½
 	vshdr->bEndpointAddress = iso_ep_addr; ///
 	vshdr->bmInfo = 0x00; ///
 	vshdr->bTerminalLink = 0x03; /// connect Output Terminal Descriptor ...
-	vshdr->bStillCaptureMethod = 0x00; ///²»Ìá¹©¾²Ì¬Í¼Ïñ
-	vshdr->bTriggerSupport = 0x00; //²»Ìá¹©Ó²¼þÊÂ¼þ£¬ºÃÏñ¶ÔÓ¦µÄ¾ÍÊÇ ¿ØÖÆinterfaceµÄÖÐ¶Ï´«Êä¶Ëµã ?
+	vshdr->bStillCaptureMethod = 0x00; ///ï¿½ï¿½ï¿½á¹©ï¿½ï¿½Ì¬Í¼ï¿½ï¿½
+	vshdr->bTriggerSupport = 0x00; //ï¿½ï¿½ï¿½á¹©Ó²ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ä¾ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½interfaceï¿½ï¿½ï¿½Ð¶Ï´ï¿½ï¿½ï¿½Ëµï¿½ ?
 	vshdr->bTriggerUsage = 0x00;
 	vshdr->bControlSize = 0x01;
 	vshdr->bmaControls[0] = 0x00; ///
@@ -372,8 +377,8 @@ void uvc_vcam::fill_cfg_desc()
 	cmd->bTransferCharacteristics = 0x01; //(BT.709)
 	cmd->bMatrixCoefficients = 0x04; //(SMPTE 170M)
 
-	///¾ÍÄ£ÄâÒ»¸ö¶Ë¿Ú¾Í¿ÉÒÔÁË
-	//////Interface Descriptor ,ÃèÊöÓÃÓÚÊÓÆµÊý¾Ý´«ÊäµÄ iso¶Ë¿Ú
+	///ï¿½ï¿½Ä£ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ë¿Ú¾Í¿ï¿½ï¿½ï¿½ï¿½ï¿½
+	//////Interface Descriptor ,ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½ï¿½Ý´ï¿½ï¿½ï¿½ï¿½ isoï¿½Ë¿ï¿½
 	intr = (usb_interface_descriptor*)((char*)cmd + cmd->bLength);
 	intr->bLength = 0x09;
 	intr->bDescriptorType = 0x04; ///
@@ -411,7 +416,7 @@ void uvc_vcam::loop()
 		usbtx_header_t* hdr = virt_usb_begin(usb_ptr); 
 		if (!hdr)continue;
 		///
-		hdr->result = -1; ////Ê×ÏÈÉèÖÃÊ§°Ü£¬·²ÊÇÃ»±»´¦ÀíµÄ£¬¶¼Ê§°Ü
+		hdr->result = -1; ////ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½ï¿½Ê§ï¿½ï¿½
 
 		if (hdr->type == 1) { // descriptor
 			////
@@ -423,19 +428,19 @@ void uvc_vcam::loop()
 			vendor_control(hdr); ///
 			////
 		}
-		else if (hdr->type == 3) { //Êý¾Ý´«Êä
-			if (hdr->transfer.type == 3) { //Í¬²½´«Êä
+		else if (hdr->type == 3) { //ï¿½ï¿½ï¿½Ý´ï¿½ï¿½ï¿½
+			if (hdr->transfer.type == 3) { //Í¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			//	printf("iso transfer\n");
 				iso_transfer(hdr); ////
 			}
-			else if (hdr->transfer.type == 1) { //¿ØÖÆ´«Êä£¬´¦ÀíÄ³Ð©ÇëÇóÃèÊö·ûÖ±½Ó²ÉÓÃ¿ØÖÆ´«ÊäÇëÇó
+			else if (hdr->transfer.type == 1) { //ï¿½ï¿½ï¿½Æ´ï¿½ï¿½ä£¬ï¿½ï¿½ï¿½ï¿½Ä³Ð©ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½Ó²ï¿½ï¿½Ã¿ï¿½ï¿½Æ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 				control_transfer(hdr);
 			}
 			else {
 				printf("not supported transfer type=%d\n", hdr->transfer.type );
 			}
 		}
-		else if (hdr->type == 4) {//ÖØÖÃÉè±¸»òÕß¶Ë¿Ú£¬ÕâÀï¼ÙÉè¶¼³É¹¦
+		else if (hdr->type == 4) {//ï¿½ï¿½ï¿½ï¿½ï¿½è±¸ï¿½ï¿½ï¿½ß¶Ë¿Ú£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½è¶¼ï¿½É¹ï¿½
 			printf("reset device: type=%d\n", hdr->reset.type );
 			hdr->result = 0;
 		}
@@ -457,13 +462,13 @@ void uvc_vcam::loop()
 
 void uvc_vcam::descriptor(usbtx_header_t* hdr)
 {
-	if (hdr->descriptor.type == 1) { //»ñÈ¡ÃèÊö·û ,hdr->descriptor.is_read ==TRUE 
-		if (hdr->descriptor.subtype == 1) { //Éè±¸ÃèÊö·û
+	if (hdr->descriptor.type == 1) { //ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ,hdr->descriptor.is_read ==TRUE 
+		if (hdr->descriptor.subtype == 1) { //ï¿½è±¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			hdr->result = 0;
 			memcpy(hdr->data, &this->dev_desc, 18);
 			hdr->data_length = 18; ///
 		}
-		else if (hdr->descriptor.subtype == 2) { //ÅäÖÃÃèÊö·û
+		else if (hdr->descriptor.subtype == 2) { //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			if (hdr->data_length < 0x09) {
 				printf("falt err cfg_desc length not match\n");
 				hdr->result = -1;
@@ -474,25 +479,25 @@ void uvc_vcam::descriptor(usbtx_header_t* hdr)
 			}
 			//////
 		}
-		else if (hdr->descriptor.subtype == 3) { //»ñÈ¡×Ö·û´®
+		else if (hdr->descriptor.subtype == 3) { //ï¿½ï¿½È¡ï¿½Ö·ï¿½ï¿½ï¿½
 												 ////
 			if (hdr->descriptor.index >= str_count || hdr->descriptor.index < 0) { //
 				hdr->result = -1;
 			}
 			else {
 				hdr->result = 0; ///
-				hdr->data_length = str_desc[hdr->descriptor.index]->bLength; //ÕâÀïÃ»¶ÔÔ­À´µÄdata_lengthÅÐ¶Ï£¬ÈÏÎª¶¼ÓÐ×ã¹»»º´æÀ´½ÓÄÉ×Ö·û´®
+				hdr->data_length = str_desc[hdr->descriptor.index]->bLength; //ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½Ô­ï¿½ï¿½ï¿½ï¿½data_lengthï¿½Ð¶Ï£ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ã¹»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
 				memcpy(hdr->data, str_desc[hdr->descriptor.index], hdr->data_length);
 			}
 			//////////
 		}
 		/////////
 	}
-	else if (hdr->descriptor.type == 2) { //ÉèÖÃÅäÖÃ»òÕß½Ó¿ÚÃèÊö·û
+	else if (hdr->descriptor.type == 2) { //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ß½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (hdr->descriptor.subtype == 1) { // set config
 			hdr->result = 0;
 			if (hdr->descriptor.index == -1 && hdr->descriptor.value == -1) this->curr_config = -1;
-			else this->curr_config = hdr->descriptor.value; ///Ñ¡ÔñµÄÅäÖÃÃèÊö·û
+			else this->curr_config = hdr->descriptor.value; ///Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		}
 		else if (hdr->descriptor.subtype == 2) { // set interface
 			hdr->result = 0; ////
@@ -509,25 +514,26 @@ void uvc_vcam::descriptor(usbtx_header_t* hdr)
 
 void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 {
-	//printf("vender type=%d,subtype=%d, request=0x%X, index=0x%X, value=0x%X,LEN=%d\n", 
-	// 	hdr->vendor.type, hdr->vendor.subtype, hdr->vendor.request, hdr->vendor.index, hdr->vendor.value, hdr->data_length );
+	// printf("vender type=%d, subtype=%d, request=0x%X, index=0x%X, value=0x%X, LEN=%d\n", 
+	 	// hdr->vendor.type, hdr->vendor.subtype, hdr->vendor.request, hdr->vendor.index, hdr->vendor.value, hdr->data_length);
 	////
 	switch (hdr->vendor.request)
 	{
 /*	case UVC_GET_INFO:
-		if(hdr->data_length ==1){ //±»ÉèÖÃ Îª 1
+		if(hdr->data_length ==1){ //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Îª 1
 			hdr->result = 0; 
 			hdr->data[0] = 0x01; /// GET / SET 
 			////
 		}
 		break; */
 	case UVC_GET_DEF:
-		hdr->result = 0; memset(hdr->data, 0, hdr->data_length); ///
+		hdr->result = 0;
+		memset(hdr->data, 0, hdr->data_length); ///
 		break;
 
 	case UVC_GET_CUR:
 		{
-			if ( LOBYTE(hdr->vendor.index) == 1 ) { /// ÊÓÆµÁ÷½Ó¿Ú
+			if ( LOBYTE(hdr->vendor.index) == 1 ) { /// ï¿½ï¿½Æµï¿½ï¿½ï¿½Ó¿ï¿½
 				if (hdr->data_length < 26) { printf("UVC 1.0  GET_CUR must use 26 bytes \n"); break; }
 
 				uvc_streaming_control* sc = (uvc_streaming_control*)hdr->data; 
@@ -540,7 +546,7 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 				sc->wPFrameRate = 0;
 				sc->wCompQuality = 0;
 				sc->wCompWindowSize = 0;
-				sc->wDelay = 0x0A; //// Í£Áô ºÁÃë ms ???
+				sc->wDelay = 0x0A; //// Í£ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ms ???
 				sc->dwMaxVideoFrameSize = frames[curr_frame_index - 1].width* frames[curr_frame_index - 1].height* (bitsPerPixel/8); ////
 				sc->dwMaxPayloadTransferSize = 1024; //// ???? 
 				hdr->result = 0; 
@@ -550,8 +556,11 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 
 	case UVC_SET_CUR:
 		{
-			if (LOBYTE(hdr->vendor.index) == 1) { /// ÊÓÆµÁ÷½Ó¿Ú, ÉèÖÃ
-				if (hdr->data_length < 26) { printf("UVC 1.0  SET_CUR must use 26 bytes \n"); break; }
+			if (LOBYTE(hdr->vendor.index) == 1) { /// ï¿½ï¿½Æµï¿½ï¿½ï¿½Ó¿ï¿½, ï¿½ï¿½ï¿½ï¿½
+				if (hdr->data_length < 26) {
+					printf("UVC 1.0  SET_CUR must use 26 bytes \n");
+					break;
+				}
 				/////
 				uvc_streaming_control* sc = (uvc_streaming_control*)hdr->data;
 				if (sc->bFormatIndex < 1 || sc->bFormatIndex > format_count) break;
@@ -560,6 +569,8 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 				curr_format_index = sc->bFormatIndex;
 				curr_frame_index = sc->bFrameIndex;
 
+				// printf("frame set to: %dx%d\n", frames[curr_frame_index - 1].width, frames[curr_frame_index - 1].height);
+
 				hdr->result = 0;
 			}
 		}
@@ -567,7 +578,7 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 
 	case UVC_GET_MIN:
 		{
-			if (LOBYTE(hdr->vendor.index) == 1) { /// ÊÓÆµÁ÷½Ó¿Ú
+			if (LOBYTE(hdr->vendor.index) == 1) { /// ï¿½ï¿½Æµï¿½ï¿½ï¿½Ó¿ï¿½
 				if (hdr->data_length < 26) { printf("UVC 1.0  GET_MIN must use 26 bytes \n"); break; }
 				////
 				uvc_streaming_control* sc = (uvc_streaming_control*)hdr->data;
@@ -582,7 +593,7 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 
 	case UVC_GET_MAX:
 		{
-			if (LOBYTE(hdr->vendor.index) == 1) { /// ÊÓÆµÁ÷½Ó¿Ú
+			if (LOBYTE(hdr->vendor.index) == 1) { /// ï¿½ï¿½Æµï¿½ï¿½ï¿½Ó¿ï¿½
 				if (hdr->data_length < 26) { printf("UVC 1.0  GET_MAX must use 26 bytes \n"); break; }
 				////
 				uvc_streaming_control* sc = (uvc_streaming_control*)hdr->data;
@@ -604,11 +615,11 @@ void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 	unsigned short value = *(unsigned short*)&code[2];
 	unsigned short index = *(unsigned short*)&code[4];
 
-	///Çý¶¯½Ó¿ÚÃ»´¦ÀíºÃ£¬ÓÉÓÚÎ¢Èí°ÑÄ³Ð© ¿ØÖÆ´«Êä³éÈ¡³öÀ´×÷ÎªÁíÍâµÄURB_FUNCTION** ´¦Àí£¬Ôì³ÉÁ½Ì×½Ó¿Ú¡£¡£¡£¡£
+	///ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½Î¢ï¿½ï¿½ï¿½ï¿½Ä³Ð© ï¿½ï¿½ï¿½Æ´ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½URB_FUNCTION** ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×½Ó¿Ú¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	usbtx_header_t bak_hdr;
-	memcpy(&bak_hdr.transfer, &hdr->transfer, sizeof(hdr->transfer)); ///±£´ætransferÄÚÈÝ£¬´¦ÀíÍêºÃ»Ö¸´
+	memcpy(&bak_hdr.transfer, &hdr->transfer, sizeof(hdr->transfer)); ///ï¿½ï¿½ï¿½ï¿½transferï¿½ï¿½ï¿½Ý£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»Ö¸ï¿½
 
-	if (code[1] == 6) { // GET_DESCRIPTOR »ñÈ¡ÃèÊö·û
+	if (code[1] == 6) { // GET_DESCRIPTOR ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		hdr->type = 1;
 		hdr->descriptor.type = 1; ////
 		hdr->descriptor.subtype = HIBYTE(value); 
@@ -618,10 +629,10 @@ void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 		
 		descriptor(hdr); ////
 	}
-	else if (code[1] == 8) { // GET_CONFIGURATION ///»ñÈ¡ÅäÖÃ
+	else if (code[1] == 8) { // GET_CONFIGURATION ///ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½
 		printf("control transfer not supoorted GET_CONFIG\n");
 	}
-	else if (code[1] == 11) { // SET_INTERFACE ÉèÖÃ½Ó¿Ú
+	else if (code[1] == 11) { // SET_INTERFACE ï¿½ï¿½ï¿½Ã½Ó¿ï¿½
 		int intfNum = LOBYTE(index); ///
 		int altSet = LOBYTE(value); ///
 		hdr->result = 0;
@@ -633,7 +644,7 @@ void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 		hdr->result = 0;
 		printf("control transfer CLEAR_FEAUTURE \n");
 	}
-	else if (code[0] == 0xA1) { // CLASS ÇëÇó
+	else if (code[0] == 0xA1) { // CLASS ï¿½ï¿½ï¿½ï¿½
 		hdr->type = 2; ///
 		hdr->vendor.type = 1; // CALSS
 		hdr->vendor.is_read = 1;
@@ -647,7 +658,7 @@ void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 		printf("control transfer not supported request=0x%X\n", code[1]);
 	}
 
-	/////////»Ö¸´
+	/////////ï¿½Ö¸ï¿½
 	hdr->type = 3; 
 	memcpy(&hdr->transfer, &bak_hdr.transfer, sizeof(hdr->transfer));
 }
@@ -658,7 +669,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 	int HDR_LEN = ISO_PACKET_HDR_SIZE + iso_hdr->number_packets * sizeof(iso_packet); ///
 	char* buffer = hdr->data + HDR_LEN;///
 	int   buf_len = hdr->data_length - HDR_LEN ; ///
-	if (buf_len <= 12 ) { //Èç¹û³¤¶ÈÐ¡ÓÚplayerheaderÍ·
+	if (buf_len <= 12) { //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½playerheaderÍ·
 		printf("falt error\n");
 		return;
 	}
@@ -668,11 +679,11 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 	if (frame_length != frmlen || !frame_buffer) {
 		frame_length = frmlen; 
 		frame_pos = 0;
-		if (frame_buffer)free(frame_buffer);
+		if (frame_buffer) free(frame_buffer);
 		frame_buffer = (char*)malloc(frame_length); ////
 	}
 	///
-	if (frame_pos <= 0 ) { //Ò»¸öÖ¡µÄ¿ªÊ¼
+	if (frame_pos <= 0) { //Ò»ï¿½ï¿½Ö¡ï¿½Ä¿ï¿½Ê¼
 
 		auto now = std::chrono::high_resolution_clock::now();
 		auto duration = std::chrono::duration_cast<std::chrono::nanoseconds>(now - last_frame_time);
@@ -680,7 +691,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		int left_sleep_time = frame_delay_msec - (duration.count() / 1000000);
 
 		if (left_sleep_time > 0) {
-			Sleep(left_sleep_time); ///Ç°Ò»¸öÖ¡Í£ÁôÒ»¶ÎÊ±¼ä
+			Sleep(left_sleep_time); ///Ç°Ò»ï¿½ï¿½Ö¡Í£ï¿½ï¿½Ò»ï¿½ï¿½Ê±ï¿½ï¿½
 		}
 
 		frame_t frame;
@@ -705,7 +716,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 
 	iso_hdr->error_count = 0; //no error 
 
-	for (int i = 0; i < iso_hdr->number_packets - 1 ; ++i ) {
+	for (int i = 0; i < iso_hdr->number_packets - 1 ; ++i) {
 		iso_packet* f_pkt = &iso_hdr->packets[i]; 
 		iso_packet* n_pkt = &iso_hdr->packets[i + 1]; 
 		int dt = n_pkt->offset - f_pkt->offset;
@@ -718,7 +729,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		
 		if (ret >= buf_len) break;
 
-		if (frame_pos <= 0) { //Ö¡½áÊø
+		if (frame_pos <= 0) { //Ö¡ï¿½ï¿½ï¿½ï¿½
 			break;
 		}
 		////
@@ -751,7 +762,7 @@ int uvc_vcam::video_encode(unsigned char* vid_buf, int vid_len)
 
 	unsigned char* vid_hdr = vid_buf;
 	
-	if (data_len <= 0) return -1; //Êý¾Ý³¤¶È²»¹»
+	if (data_len <= 0) return -1; //ï¿½ï¿½ï¿½Ý³ï¿½ï¿½È²ï¿½ï¿½ï¿½
 
 	memset(vid_hdr, 0, VID_HDR_LEN); ////
 	vid_hdr[0] = VID_HDR_LEN; 
@@ -765,11 +776,11 @@ int uvc_vcam::video_encode(unsigned char* vid_buf, int vid_len)
 
 	frame_pos += len; ////
 	//////
-	if (frame_pos >= frame_length) { ///Ö¡½áÊø
+	if (frame_pos >= frame_length) { ///Ö¡ï¿½ï¿½ï¿½ï¿½
 		vid_hdr[1] |= UVC_STREAM_EOF ;
 		////
-		frame_flip = !frame_flip; //·­×ª
-		frame_pos = 0; //´ÓÐÂ¿ªÊ¼
+		frame_flip = !frame_flip; //ï¿½ï¿½×ª
+		frame_pos = 0; //ï¿½ï¿½ï¿½Â¿ï¿½Ê¼
 		////
 	}
 	//////
@@ -806,9 +817,9 @@ int uvc_vcam::create(uvc_vcam_t* uvc)
 	return 0;
 }
 
-void* vcam_create(uvc_vcam_t* uvc)
+void* vcam_create(uvc_vcam_t* uvc, int width, int height)
 {
-	uvc_vcam* vcam = new uvc_vcam;
+	uvc_vcam* vcam = new uvc_vcam(width, height);
 	int r = vcam->create(uvc);
 	if (r < 0) {
 		delete vcam;
