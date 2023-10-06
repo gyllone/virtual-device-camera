@@ -39,7 +39,7 @@ protected:
 
 	///������Ƶ�������
 	int frame_length;
-	char* frame_buffer;
+	unsigned char* frame_buffer;
 	int frame_pos; ///��ǰ֡�Ĵ���λ��
 	unsigned char frame_flip; ///ÿ��֡���� 0 �� 1 ��ת
 
@@ -682,7 +682,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		frame_length = frmlen; 
 		frame_pos = 0;
 		if (frame_buffer) free(frame_buffer);
-		frame_buffer = (char*)malloc(frame_length); ////
+		frame_buffer = (unsigned char*)malloc(frame_length); ////
 	}
 	///
 	if (frame_pos <= 0) { //һ��֡�Ŀ�ʼ
@@ -697,22 +697,20 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		}
 
 		frame_t frame;
-		frame.buffer = frame_buffer; 
+		frame.buffer = frame_buffer;
 		frame.length = frame_length;
 		frame.delay_msec = frame_delay_msec; ///
 		frame.width = frames[curr_frame_index - 1].width;
 		frame.height = frames[curr_frame_index - 1].height;
 		frame.param = cbk_param; ///
 
-		int r = frame_callback( &frame ); 
-		if (r < 0) {
-			return;
-		}
+		int r = frame_callback(&frame); 
+		if (r < 0) return;
 		//////
 		frame_delay_msec = frame.delay_msec; ////
 		last_frame_time = frame.last_frame_time;
 	}
-	
+
 	/////
 	int ret = 0;
 
@@ -722,18 +720,14 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		iso_packet* f_pkt = &iso_hdr->packets[i]; 
 		iso_packet* n_pkt = &iso_hdr->packets[i + 1]; 
 		int dt = n_pkt->offset - f_pkt->offset;
-		int r = video_encode( (unsigned char*)buffer + f_pkt->offset, dt); 
+		int r = video_encode((unsigned char*)buffer + f_pkt->offset, dt); 
 
-		if (r <= 0) {
-			continue;
-		}
+		if (r <= 0) continue;
 		ret += r; 
 		f_pkt->length = r; 
 		f_pkt->status = 0; //success
 		
-		if (ret >= buf_len) {
-			break;
-		}
+		if (ret >= buf_len) break;
 
 		if (frame_pos <= 0) { //֡����
 			break;
@@ -744,10 +738,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 			dt = min(buf_len - ret, dt);
 			
 			r = video_encode((unsigned char*)buffer + n_pkt->offset, dt); 
-			if (r <= 0) {
-				printf("4\n");
-				continue;
-			};
+			if (r <= 0) continue;
 			ret += r;
 			n_pkt->length = r; 
 			n_pkt->status = 0; ////
@@ -759,7 +750,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 	hdr->data_length = ret + HDR_LEN; ////
 	
 	/////
-//	printf("iso_pkt_num=%d, data_len=%d\n", iso_hdr->number_packets, buf_len );
+	// printf("iso_pkt_num=%d, data_len=%d\n", iso_hdr->number_packets, buf_len );
 }
 
 int uvc_vcam::video_encode(unsigned char* vid_buf, int vid_len)
@@ -779,7 +770,7 @@ int uvc_vcam::video_encode(unsigned char* vid_buf, int vid_len)
 	vid_hdr[1] |= frame_flip; ////
 	vid_hdr[1] |= UVC_STREAM_EOH; ///
 
-	int len = min( frame_length - frame_pos, data_len); ///
+	int len = min(frame_length - frame_pos, data_len); ///
 
 	memcpy(vid_data, frame_buffer + frame_pos, len); ////
 

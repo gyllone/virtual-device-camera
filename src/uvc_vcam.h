@@ -6,7 +6,7 @@
 
 struct frame_t
 {
-	char* buffer;
+	unsigned char* buffer;
 	int   length;
 	// int   data_length;
 	int   width;

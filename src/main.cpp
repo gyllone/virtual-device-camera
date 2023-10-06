@@ -34,13 +34,13 @@ struct LockedFrame
 
 	std::mutex mutex;
 
-	char* buffer;
+	unsigned char* buffer;
 	int   length;
 	int   width;
 	int   height;
 
 	LockedFrame() : length(0), width(0), height(0) {
-		buffer = (char*)malloc(SIZE);
+		buffer = (unsigned char*)malloc(SIZE);
 	}
 
 	~LockedFrame() { free(buffer); }
@@ -220,7 +220,7 @@ void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
 			std::unique_lock<std::mutex> _lock(l_frame->mutex);
 
 			int output_length = av_image_copy_to_buffer(
-				(uint8_t*)l_frame->buffer,
+				l_frame->buffer,
 				buffer_length,
 				frame->data,
 				frame->linesize,
