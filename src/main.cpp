@@ -67,7 +67,7 @@ int frame_callback(frame_t* frame)
 
 	memcpy(frame->buffer, locked_frame->buffer, frame->length);
 
-	frame->delay_msec = 33; /// set to 33ms
+	frame->delay_msec = 0;
 	frame->last_frame_time = std::chrono::high_resolution_clock::now();
 
 	return 0;
@@ -80,7 +80,7 @@ int udp_server_init(VideoParam* videoParam, std::string port, int width, int hei
 	av_log_set_level(AV_LOG_ERROR);
 
 	// �1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7
-	const AVInputFormat* format= av_find_input_format("rawvideo");
+	const AVInputFormat* format = av_find_input_format("rawvideo");
 	if (!format) {
 		std::cerr << "Failed to find input format" << std::endl;
 		return 0;
@@ -88,10 +88,12 @@ int udp_server_init(VideoParam* videoParam, std::string port, int width, int hei
 
 	AVDictionary* format_opts = NULL;
 	std::string video_size = std::to_string(width) + "x" + std::to_string(height);
-	av_dict_set(&format_opts, "pixel_format", "bgr24", 0); // yuyv422
 	av_dict_set(&format_opts, "video_size", video_size.c_str(), 0);
+	av_dict_set(&format_opts, "pixel_format", "yuyv422", 0);
 	av_dict_set(&format_opts, "overrun_nonfatal", "1", 0);
-	av_dict_set(&format_opts, "fifo_size", "50000000", 0);
+	av_dict_set(&format_opts, "max_delay", 0, 0);
+	av_dict_set(&format_opts, "buffer_size", "1073741824", 0);
+	av_dict_set(&format_opts, "fifo_size", "100000000", 0);
 
 	std::string udp_address = "udp://127.0.0.1:";
 	udp_address += port;
@@ -130,7 +132,7 @@ int udp_server_init(VideoParam* videoParam, std::string port, int width, int hei
 	// �1�7�1�7�0�3�1�7�1�7�1�7�1�7�0�1�1�7�1�7�1�7�1�7�1�7�1�7
 	videoParam->codecParameters = videoParam->formatContext->streams[videoParam->videoStreamIndex]->codecpar;
 	videoParam->codecParameters->codec_id = AV_CODEC_ID_RAWVIDEO;
-	videoParam->codecParameters->format = AV_PIX_FMT_BGR24; // yuyv422
+	videoParam->codecParameters->format = AV_PIX_FMT_YUYV422;
 	videoParam->codecParameters->width = width;
 	videoParam->codecParameters->height = height;
 
@@ -205,7 +207,7 @@ void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
 				break;
 			}
 
-			int buffer_length = av_image_get_buffer_size(AV_PIX_FMT_BGR24, frame->width, frame->height, 1); // yuyv422
+			int buffer_length = av_image_get_buffer_size(AV_PIX_FMT_YUYV422, frame->width, frame->height, 1);
 			if (buffer_length < 0) {
 				std::cerr << "Error getting buffer size" << std::endl;
 				break;
@@ -222,7 +224,7 @@ void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
 				buffer_length,
 				frame->data,
 				frame->linesize,
-				AV_PIX_FMT_BGR24, // yuyv422
+				AV_PIX_FMT_YUYV422,
 				frame->width,
 				frame->height,
 				1

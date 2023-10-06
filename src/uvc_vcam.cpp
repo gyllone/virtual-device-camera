@@ -101,11 +101,11 @@ uvc_vcam::uvc_vcam(int width, int height)
 	iso_ep_addr = EP_ADDR;
 
 	format_count = 1; ///
-    guidFormat = { 0xe436eb7d, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };// MEDIASUBTYPE_RGB24 
-    bitsPerPixel = 24; /// RGB ��ԭɫ
+    // guidFormat = { 0xe436eb7d, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };// MEDIASUBTYPE_RGB24 
+    // bitsPerPixel = 24; /// RGB ��ԭɫ
 
-	// guidFormat = { 0x32595559, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71 } }; // MEDIASUBTYPE_YUY2
-	// bitsPerPixel = 16; //// YUY2 
+	guidFormat = { 0x32595559, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71 } }; // MEDIASUBTYPE_YUY2
+	bitsPerPixel = 16; //// YUY2 
 	/////
 	frame_count = 1; /// support only 1
 	frames[0] = { width, height };
@@ -514,8 +514,8 @@ void uvc_vcam::descriptor(usbtx_header_t* hdr)
 
 void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 {
-	// printf("vender type=%d, subtype=%d, request=0x%X, index=0x%X, value=0x%X, LEN=%d\n", 
-	 	// hdr->vendor.type, hdr->vendor.subtype, hdr->vendor.request, hdr->vendor.index, hdr->vendor.value, hdr->data_length);
+	printf("vender type=%d, subtype=%d, request=0x%X, index=0x%X, value=0x%X, LEN=%d\n", 
+	 	hdr->vendor.type, hdr->vendor.subtype, hdr->vendor.request, hdr->vendor.index, hdr->vendor.value, hdr->data_length);
 	////
 	switch (hdr->vendor.request)
 	{
@@ -611,6 +611,8 @@ void uvc_vcam::vendor_control(usbtx_header_t* hdr)
 
 void uvc_vcam::control_transfer(usbtx_header_t* hdr)
 {
+	printf("control transfer\n");
+
 	unsigned char* code = hdr->transfer.setup_packet;
 	unsigned short value = *(unsigned short*)&code[2];
 	unsigned short index = *(unsigned short*)&code[4];
@@ -667,7 +669,7 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 {
 	iso_packet_hdr* iso_hdr = (iso_packet_hdr*)hdr->data; 
 	int HDR_LEN = ISO_PACKET_HDR_SIZE + iso_hdr->number_packets * sizeof(iso_packet); ///
-	char* buffer = hdr->data + HDR_LEN;///
+	char* buffer = hdr->data + HDR_LEN; ///
 	int   buf_len = hdr->data_length - HDR_LEN ; ///
 	if (buf_len <= 12) { //�������С��playerheaderͷ
 		printf("falt error\n");
@@ -722,12 +724,16 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 		int dt = n_pkt->offset - f_pkt->offset;
 		int r = video_encode( (unsigned char*)buffer + f_pkt->offset, dt); 
 
-		if (r <= 0) continue;
+		if (r <= 0) {
+			continue;
+		}
 		ret += r; 
 		f_pkt->length = r; 
 		f_pkt->status = 0; //success
 		
-		if (ret >= buf_len) break;
+		if (ret >= buf_len) {
+			break;
+		}
 
 		if (frame_pos <= 0) { //֡����
 			break;
@@ -738,7 +744,10 @@ void uvc_vcam::iso_transfer(usbtx_header_t* hdr)
 			dt = min(buf_len - ret, dt);
 			
 			r = video_encode((unsigned char*)buffer + n_pkt->offset, dt); 
-			if (r <= 0)continue;
+			if (r <= 0) {
+				printf("4\n");
+				continue;
+			};
 			ret += r;
 			n_pkt->length = r; 
 			n_pkt->status = 0; ////
