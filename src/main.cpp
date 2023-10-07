@@ -90,7 +90,7 @@ int udp_server_init(VideoParam* videoParam, std::string port, int width, int hei
 	std::string video_size = std::to_string(width) + "x" + std::to_string(height);
 	av_dict_set(&format_opts, "video_size", video_size.c_str(), 0);
 	av_dict_set(&format_opts, "pixel_format", "yuyv422", 0);
-	av_dict_set(&format_opts, "overrun_nonfatal", "1", 0);
+	// av_dict_set(&format_opts, "overrun_nonfatal", "1", 0);
 	av_dict_set(&format_opts, "max_delay", 0, 0);
 	av_dict_set(&format_opts, "buffer_size", "1073741824", 0);
 	av_dict_set(&format_opts, "fifo_size", "100000000", 0);
@@ -171,7 +171,7 @@ int udp_server_deinit(VideoParam* videoParam)
 	return 0;
 }
 
-void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
+void refresh_udp_frame(VideoParam* param, LockedFrame* locked_frame) {
 
 	AVPacket packet;
 
@@ -212,15 +212,15 @@ void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
 				std::cerr << "Error getting buffer size" << std::endl;
 				break;
 			}
-			if (buffer_length > l_frame->SIZE) {
+			if (buffer_length > locked_frame->SIZE) {
 				std::cerr << "Insufficient locked frame buffer size" << std::endl;
 				break;
 			}
 
-			std::unique_lock<std::mutex> _lock(l_frame->mutex);
+			std::unique_lock<std::mutex> _lock(locked_frame->mutex);
 
 			int output_length = av_image_copy_to_buffer(
-				l_frame->buffer,
+				locked_frame->buffer,
 				buffer_length,
 				frame->data,
 				frame->linesize,
@@ -233,9 +233,9 @@ void refresh_udp_frame(VideoParam* param, LockedFrame* l_frame) {
 				std::cerr << "Error copying frame to buffer" << std::endl;
 				break;
 			}
-			l_frame->length = output_length;
-			l_frame->width = frame->width;
-			l_frame->height = frame->height;
+			locked_frame->length = output_length;
+			locked_frame->width = frame->width;
+			locked_frame->height = frame->height;
 		}
 
 		// �1�7�0�5�1�7�1�7�1�7�1�7�1�8�1�7�1�7�1�7�0�6
@@ -250,46 +250,21 @@ int main(int argc, char** argv)
 	VideoParam videoParam;
 	LockedFrame locked_frame;
 
-	if (argc < 3) {
-		std::cerr << "Usage: " << argv[0] << " <port> <resolution>" << std::endl;
+	if (argc < 4) {
+		std::cerr << "Usage: " << argv[0] << " <port> <width> <height>" << std::endl;
 		return -1;
 	}
 
 	std::string port = argv[1];
-	std::string resolution = argv[2];
-	printf("Port: %s, Resolution: %s\n", port.c_str(), resolution.c_str());
+	int width = atoi(argv[2]);
+	int height = atoi(argv[3]);
 
-	int width, height;
-	if (resolution == "320x240") {
-		width = 320;
-		height = 240;
-	} else if (resolution == "640x480") {
-		width = 640;
-		height = 480;
-	} else if (resolution == "720x480") {
-		width = 720;
-		height = 480;
-	} else if (resolution == "1280x720") {
-		width = 1280;
-		height = 720;
-	} else if (resolution == "1280x960") {
-		width = 1280;
-		height = 960;
-	} else if (resolution == "1366x768") {
-		width = 1366;
-		height = 768;
-	} else if (resolution == "1920x1080") {
-		width = 1920;
-		height = 1080;
-	} else {
-		std::cerr << "Unrecognized resolution: " << resolution << std::endl;
-		return -2;
-	}
+	printf("Port: %s, Width: %d, Height: %d\n", port.c_str(), width, height);
 
 	uvc1.pid = 0xcc10;
 	uvc1.vid = 0xbb10; //�1�7�1�7�1�7�3�9 �1�7�1�7�1�7�1�7�1�7�1�7�1�7�1�7�0�6�1�7�1�7�1�7�1�6�1�7
 	uvc1.manu_fact = "Fanxiushu";
-	uvc1.product = "test Virtual USB Camera";
+	uvc1.product = "Virtual USB Camera";
 	uvc1.frame_callback = frame_callback;
 	uvc1.param = &locked_frame;
 
